@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#f5f2ea">
+<title>GET UP! 발음 연습</title>
+<style>
+:root{--ink:#263238;--muted:#687579;--paper:#f5f2ea;--card:#fffdf8;--accent:#287c70;--track:#e5e2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{width:min(100%,460px);margin:0 auto;min-height:100svh;padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);letter-spacing:.04em}
+h1{font-size:clamp(29px,8vw,38px);line-height:1;margin:2px 0 0;text-align:center;letter-spacing:.08em}
+.sub{text-align:center;font-size:12px;color:var(--muted);margin-top:-3px}
+.illustration{height:clamp(150px,29svh,230px);background:var(--card);border-radius:20px;display:grid;place-items:center;overflow:hidden}
+svg{height:100%;width:100%;max-width:340px}
+.panel{background:var(--card);border-radius:16px;padding:11px 14px}
+.gauge-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;margin-bottom:8px}
+.gauge{height:15px;display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.segment{background:var(--accent);border-radius:4px;position:relative;overflow:hidden}
+.segment:after{content:"";position:absolute;inset:0;background:var(--track);transform:scaleX(var(--empty,0));transform-origin:right}
+#status{font-size:12px;color:var(--muted);text-align:center;min-height:18px}
+button{font:inherit;border:0;border-radius:14px;min-height:50px;padding:11px 14px;font-weight:750;cursor:pointer}
+#practice{background:var(--accent);color:white;font-size:16px;box-shadow:0 3px 0 #1c5c53}
+#practice:disabled{opacity:.55;box-shadow:none}
+#reset{background:#e9e6dd;color:var(--ink);min-height:38px;font-size:12px;padding:8px 12px}
+footer{margin-top:auto;display:flex;justify-content:center;gap:10px;align-items:center}
+.note{font-size:10px;line-height:1.45;color:var(--muted);text-align:center;padding:0 5px}
+.result{font-size:14px;font-weight:700;text-align:center;min-height:20px}
+@media (max-height:650px){main{gap:6px;padding-top:7px}.illustration{height:clamp(125px,25svh,175px)}h1{font-size:29px}.panel{padding:9px 12px}button{min-height:46px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>ENGLISH SPEAKING PRACTICE</span><span>STEP 1 / 1</span></header>
+<h1>GET UP!</h1>
+<div class="sub">그림을 보고 영어로 말해 보세요.</div>
+<section class="illustration" aria-label="침대에서 일어나는 사람 그림">
+<svg viewBox="0 0 340 220" role="img" aria-label="아침에 침대에서 일어나는 사람">
+ <circle cx="270" cy="43" r="21" fill="#f4cf65"/>
+ <path d="M270 10v-7M270 83v-7M237 43h-7M310 43h-7M247 20l-6-6M299 72l-6-6M293 20l6-6M241 72l6-6" stroke="#e7b94d" stroke-width="3" stroke-linecap="round"/>
+ <path d="M28 166h284v27H28z" fill="#b6d4cf"/>
+ <path d="M38 144h265v30H38z" rx="8" fill="#dce9e5"/>
+ <path d="M47 128q0-13 14-13h58q12 0 12 13v22H47z" fill="#f0c9a9"/>
+ <path d="M118 135q16-29 51-28l33 4q24 3 33 27l-5 26H122z" fill="#e9a66e"/>
+ <circle cx="176" cy="91" r="23" fill="#e7b18b"/>
+ <path d="M154 89q1-28 28-27 19 1 22 19-14-8-25-5-12 4-25 13" fill="#55453d"/>
+ <path d="M194 103q20 3 28 22l-10 8-20-13" fill="#e7b18b"/>
+ <path d="M137 118q-19-9-31-24" fill="none" stroke="#e7b18b" stroke-width="13" stroke-linecap="round"/>
+ <path d="M30 174h280" stroke="#8db7ad" stroke-width="5" stroke-linecap="round"/>
+ <path d="M38 193v11M300 193v11" stroke="#8b7667" stroke-width="6" stroke-linecap="round"/>
+ <path d="M20 204h300" stroke="#d8d1c4" stroke-width="4" stroke-linecap="round"/>
+</svg>
+</section>
+<section class="panel">
+ <div class="gauge-head"><span>통과 게이지</span><span id="percent">100%</span></div>
+ <div class="gauge" id="gauge" aria-label="통과 게이지 100퍼센트"></div>
+</section>
+<div class="result" id="result" aria-live="polite">원어민 발음을 듣고 따라 해 보세요.</div>
+<button id="practice">🔊 듣고 따라 하기</button>
+<div id="status" aria-live="polite">버튼을 누르면 발음이 재생된 뒤 녹음이 시작됩니다.</div>
+<footer><button id="reset">처음부터 다시</button></footer>
+<div class="note">※ 이 시제품은 브라우저 음성 인식으로 “get up”을 알아들었는지 확인합니다. 실제 원어민 수준의 발음 평가 기능은 아닙니다.</div>
+</main>
+<script>
+const gauge=document.getElementById('gauge'), percent=document.getElementById('percent');
+const statusEl=document.getElementById('status'), resultEl=document.getElementById('result');
+const practice=document.getElementById('practice');
+let remaining=100, recognition=null, busy=false;
+for(let i=0;i<10;i++){const s=document.createElement('div');s.className='segment';gauge.appendChild(s)}
+function draw(){
+ percent.textContent=remaining+'%';
+ [...gauge.children].forEach((s,i)=>{
+   const filled=Math.max(0,Math.min(1,(remaining-i*10)/10));
+   s.style.setProperty('--empty',1-filled);
+ });
+ gauge.setAttribute('aria-label','통과 게이지 '+remaining+'퍼센트');
+}
+function sayAndListen(){
+ if(busy)return;
+ if(!('speechSynthesis' in window)){statusEl.textContent='이 브라우저에서는 음성 재생을 지원하지 않습니다.';return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){statusEl.textContent='이 브라우저는 음성 인식을 지원하지 않습니다. Chrome에서 열어 주세요.';return}
+ busy=true;practice.disabled=true;
+ statusEl.textContent='원어민 발음을 재생합니다...';
+ speechSynthesis.cancel();
+ const utter=new SpeechSynthesisUtterance('Get up.');
+ utter.lang='en-US';utter.rate=.82;
+ utter.onend=()=>{
+   statusEl.textContent='이제 “Get up”이라고 말해 보세요.';
+   recognition=new SR();recognition.lang='en-US';recognition.interimResults=false;recognition.maxAlternatives=3;
+   recognition.onresult=(event)=>{
+     const alternatives=[...event.results[0]].map(x=>({text:x.transcript.toLowerCase().trim(),confidence:x.confidence||0}));
+     const matched=alternatives.find(x=>x.text.replace(/[^a-z ]/g,'').includes('get up'));
+     if(matched){
+       // Confidence is only a browser recognition signal, not a pronunciation score.
+       const score=matched.confidence>=.82?50:matched.confidence>=.55?25:20;
+       remaining=Math.max(0,remaining-score);draw();
+       resultEl.textContent='인식 결과: “'+matched.text+'”  /  게이지 -'+score+'%';
+       statusEl.textContent=remaining===0?'통과했습니다! 잘하셨습니다.':'좋습니다. 다시 듣고 한 번 더 말해 보세요.';
+       if(remaining===0){resultEl.textContent='🎉 통과! GET UP 단계를 완료했습니다.';practice.textContent='통과 완료';}
+     }else{
+       resultEl.textContent='인식 결과: “'+(alternatives[0]?.text||'')+'”';
+       statusEl.textContent='“Get up”으로 인식되지 않았습니다. 다시 시도해 보세요.';
+     }
+   };
+   recognition.onerror=(e)=>{statusEl.textContent=e.error==='not-allowed'?'마이크 권한을 허용해 주세요.':'음성을 인식하지 못했습니다. 다시 시도해 주세요.'};
+   recognition.onend=()=>{busy=false;practice.disabled=remaining===0;};
+   try{recognition.start()}catch(e){busy=false;practice.disabled=false;statusEl.textContent='마이크를 시작하지 못했습니다. 다시 눌러 주세요.'}
+ };
+ utter.onerror=()=>{busy=false;practice.disabled=false;statusEl.textContent='음성 재생에 실패했습니다.'};
+ speechSynthesis.speak(utter);
+}
+practice.addEventListener('click',sayAndListen);
+document.getElementById('reset').addEventListener('click',()=>{
+ if(recognition){try{recognition.stop()}catch(e){}}
+ speechSynthesis.cancel();remaining=100;draw();busy=false;practice.disabled=false;practice.textContent='🔊 듣고 따라 하기';
+ resultEl.textContent='원어민 발음을 듣고 따라 해 보세요.';
+ statusEl.textContent='버튼을 누르면 발음이 재생된 뒤 녹음이 시작됩니다.';
+});
+draw();
+</script>
+</body>
+</html>
